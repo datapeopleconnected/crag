@@ -449,6 +449,9 @@ describe('ButtressRealtime', () => {
         organisation: new Map(),
         'organisation.x': { id: 'x', name: 'a', count: 1 },
         'organisation.x.count': 1,
+        'organisation.x.tags': ['a', 'b', 'c', 'b'],
+        'organisation.x.letters': ['a', 'c'],
+        'organisation.x.title': 'abc',
       };
       const store = {
         localName: (name: string) => name,
@@ -528,6 +531,42 @@ describe('ButtressRealtime', () => {
       receive('put', 'organisation/x', { type: 'vector-rm', path: 'tags', value: { index: 1, numRemoved: 2 } });
 
       expect(calls).to.deep.equal([['spliceExt', 'organisation.x.tags', 1, 2, local]]);
+    });
+
+    it('removes every match of a vector-pull, last match first', () => {
+      const { calls, receive } = setup();
+
+      receive('put', 'organisation/x', { type: 'vector-pull', path: 'tags', value: 'b' });
+
+      expect(calls).to.deep.equal([
+        ['spliceExt', 'organisation.x.tags', 3, 1, local],
+        ['spliceExt', 'organisation.x.tags', 1, 1, local],
+      ]);
+    });
+
+    it('leaves the store alone for a vector-pull of a value that is not there', () => {
+      const { calls, receive } = setup();
+
+      receive('put', 'organisation/x', { type: 'vector-pull', path: 'letters', value: 'z' });
+
+      expect(calls).to.deep.equal([]);
+    });
+
+    it('does not match across types in a vector-pull', () => {
+      const { calls, receive } = setup();
+
+      receive('put', 'organisation/x', { type: 'vector-pull', path: 'tags', value: 1 });
+
+      expect(calls).to.deep.equal([]);
+    });
+
+    it('leaves the store alone for a vector-pull on a missing or non-array value', () => {
+      const { calls, receive } = setup();
+
+      receive('put', 'organisation/x', { type: 'vector-pull', path: 'missing', value: 'a' });
+      receive('put', 'organisation/x', { type: 'vector-pull', path: 'title', value: 'a' });
+
+      expect(calls).to.deep.equal([]);
     });
 
     it('ignores an update of a type it does not know', () => {

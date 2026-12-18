@@ -373,6 +373,18 @@ export default class ButtressDataRealtime {
       this._store.spliceExt(updatePath, response.value.index, response.value.numRemoved, {
         localOnly: true,
       });
+    } else if (response.type === 'vector-pull') {
+      this._logger.debug('pulling', updatePath, response.value);
+      const items = this._store.get(updatePath);
+      if (!Array.isArray(items)) return;
+      // Last match first so the earlier indexes stay valid.
+      for (let i = items.length - 1; i >= 0; i--) {
+        if (items[i] === response.value) {
+          this._store.spliceExt(updatePath, i, 1, {
+            localOnly: true,
+          });
+        }
+      }
     }
   }
 

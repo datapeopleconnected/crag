@@ -42,7 +42,7 @@
     "test:watch": "npm run test:unit -- --watch",
     "test:coverage": "npm run test:unit -- --coverage",
     "test:scripts": "node --test \"test/scripts/*.test.js\"",
-    "publint": "publint && attw --pack . --profile esm-only",
+    "publint": "npm run build && publint && attw --pack . --profile esm-only",
     "prepack": "npm run build",
     "prepare": "husky",
     "lint": "oxlint",
